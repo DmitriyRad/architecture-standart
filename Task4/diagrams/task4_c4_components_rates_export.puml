@@ -1,0 +1,21 @@
+@startuml task4_c4_components_rates_export
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Container_Boundary(rs, "Rates Service") {
+  Component(controller, "RatesController", "REST Controller", "Вызывает получение ставок и запуск экспорта")
+  Component(service, "RatesExportService", "Service", "Формирование файлов ставок, валидация формата")
+  Component(generator, "RatesFileGenerator", "Utility / Component", "Генерация CSV/Excel файлов")
+  Component(sftp_client, "SFTP Client", "Integration", "Загрузка файлов на партнёрский SFTP сервер")
+  Component(repo, "RatesRepository", "Repository", "Получение ставок из БД")
+}
+
+Component(internal_adapter, "Internal CC Adapter", "Integration", "Передача файла или API-запрос к внутреннему КЦ")
+Component(partner_adapter, "Partner CC Adapter", "Integration", "Обработка передачи файла партнёру через SFTP")
+
+Rel(controller, service, "Запрос на экспорт")
+Rel(service, repo, "Запрос ставок")
+Rel(service, generator, "Генерация файла ставок")
+Rel(generator, internal_adapter, "Передаёт файл внутреннему КЦ")
+Rel(generator, partner_adapter, "Передаёт файл партнёру")
+Rel(partner_adapter, sftp_client, "Отправка файла", "SFTP upload")
+@enduml
