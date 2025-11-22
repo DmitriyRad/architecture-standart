@@ -1,0 +1,20 @@
+@startuml task4_c4_containers_rates_export
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+System_Boundary(rates_service_boundary, "Rates Service") {
+  Container(api, "REST API", "Spring Boot", "Получение ставок, триггер экспорта")
+  Container(job, "Export Job", "Scheduler / Background Job", "Генерация CSV/Excel и загрузка в CC / SFTP")
+  ContainerDb(db, "Rates DB", "PostgreSQL", "Хранит ставки депозитов")
+}
+
+System(internal_cc_sys, "Internal CC System", "Система для операторов внутреннего КЦ")
+System_Ext(partner_cc_sys, "Partner CC System", "Внешний партнёрский КЦ")
+System_Ext(sftp, "SFTP сервер", "Хостит экспортированные файлы")
+
+Rel(api, db, "Читает ставки", "JDBC")
+Rel(api, job, "Запуск экспорта")
+Rel(job, internal_cc_sys, "Передаёт файл ставок", "API / File Export")
+Rel(job, sftp, "Загружает файл ставок", "SFTP upload")
+Rel(sftp, partner_cc_sys, "Партнёр скачивает файл")
+
+@enduml

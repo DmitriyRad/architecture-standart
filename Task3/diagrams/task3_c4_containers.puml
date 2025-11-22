@@ -1,0 +1,46 @@
+@startuml C4_Containers
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+LAYOUT_TOP_DOWN()
+
+Person(client, "Клиент", "Пользователь сайта или интернет-банка")
+Person(cc_internal, "Кол-центр (внутренний)", "Операторы банка")
+Person(backoffice, "Бэк-офис (депозиты)", "Сотрудники депозитного бэкофиса")
+Person(credit_dept, "Отдел кредитования", "Специалисты кредитного риска")
+
+System_Boundary(bank, "Банковские системы") {
+
+  Container(InternetBank, "Интернет-банк", "ASP.NET MVC + MS SQL", "Клиентский веб-интерфейс для заявок, просмотра счетов и ставок")
+  ContainerDb(IB_DB, "БД InternetBank", "MS SQL", "Хранит данные пользователя, заявки и справочники (кеш)")
+
+  Container(RatesService, "Сервис ставок", "Java / Spring Boot", "Хранит депозитные ставки, публикует их клиентам и кол-центрам")
+  ContainerDb(Rates_DB, "БД ставок", "MS SQL / Oracle", "Хранит данные ставок и истории изменений")
+
+  Container(CCSystem, "Система кол-центра", "React + Java", "CRM-система операторов кол-центра")
+
+  Container(SMSGateway, "SMS-Gateway", "Java / HTTP API", "Сервис отправки СМС уведомлений")
+
+  Container(ABSAdapter, "Адаптер АБС", "Java / .NET", "Слой интеграции для передачи заявок в АБС и получения ответов")
+
+  Container(ABS, "АБС банка", "Delphi + Oracle + PL/SQL", "Система хранения счетов, депозитов и другой банковской логики")
+  ContainerDb(ABS_DB, "БД АБС", "Oracle", "Основная база данных АБС")
+}
+
+' Взаимодействия
+Rel(client, InternetBank, "Использует", "HTTPS / TLS")
+Rel(InternetBank, RatesService, "Запрашивает ставки", "REST API")
+Rel(InternetBank, ABSAdapter, "Отправляет заявки депозита", "REST / Queue")
+
+Rel(RatesService, CCSystem, "Публикует ставки для операторов", "REST API или файловый экспорт")
+Rel(CCSystem, ABSAdapter, "Пересылает заявки от операторов", "REST API")
+
+Rel(backoffice, RatesService, "Обновляет ставки", "UI / REST API")
+Rel(backoffice, ABSAdapter, "Подтверждает заявку клиента", "REST")
+
+Rel(ABSAdapter, ABS, "Создаёт депозит", "RPC / Stored Procedure")
+Rel(ABS, ABSAdapter, "Подтверждает создание", "RPC / Stored Procedure")
+
+Rel(ABSAdapter, SMSGateway, "Просит отправить SMS после создания", "REST API")
+Rel(InternetBank, SMSGateway, "Запрашивает СМС-код подтверждения", "REST API")
+
+@enduml

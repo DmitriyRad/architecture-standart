@@ -1,0 +1,15 @@
+@startuml task4_c4_context_rates_export
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+Person(backoffice, "Back-office ставок", "Обновляет ставки депозитов")
+System(rates_service, "Rates Service", "Источник ставок депозитов, генерирует файлы экспортов")
+System(internal_cc, "Internal CC System", "Внутренний кол-центр, получает ставки")
+System_Ext(partner_cc, "Partner CC System", "Партнёрский кол-центр, получает ставки через SFTP")
+System_Ext(sftp_server, "SFTP сервер", "Безопасный файловый обмен партнёра")
+
+Rel(backoffice, rates_service, "Обновление ставок")
+Rel(rates_service, internal_cc, "Экспорт ставок (API или файл)")
+Rel(rates_service, sftp_server, "Выгрузка файла ставок (CSV/Excel)", "SFTP")
+Rel(sftp_server, partner_cc, "Партнёр скачивает файл ставок")
+
+@enduml
