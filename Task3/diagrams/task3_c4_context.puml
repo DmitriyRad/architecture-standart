@@ -1,0 +1,30 @@
+@startuml C4_Context
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Context.puml
+
+LAYOUT_TOP_DOWN()
+
+Person(client, "Клиент", "Пользователь сайта или интернет-банка")
+Person(cc_internal, "Кол-центр (внутренний)", "Операторы банка")
+Person(fo, "Фронт-офис (отделения)", "Сотрудники отделений банка")
+Person(backoffice, "Бэк-офис (депозиты)", "Сотрудники бэк-офиса депозитов")
+Person(credit_dept, "Отдел кредитования", "Специалисты кредитного риска")
+
+System(InternetBank, "Интернет-банк", "Клиентский веб-интерфейс для счетов, депозитов, заявок")
+System(WebSite, "Сайт банка", "Публичный сайт для подачи заявок на депозит")
+System(CCSystem, "Система кол-центра", "CRM / контакт-центр для операторов")
+System(ABS, "АБС банка", "Автоматизированная банковская система (Oracle, PL/SQL)")
+System(RatesService, "Сервис ставок", "Хранит и обслуживает ставки депозитов")
+System(SMSGateway, "SMS-шлюз", "Сервис отправки СМС уведомлений")
+
+Rel(client, WebSite, "Подаёт заявку (ФИО, телефон)", "HTTPS / TLS")
+Rel(client, InternetBank, "Подписывает заявку из ИБ", "HTTPS / TLS")
+Rel(cc_internal, CCSystem, "Обрабатывает заявки с сайта / ИБ")
+Rel(CCSystem, RatesService, "Запрашивает текущие ставки")
+Rel(CCSystem, ABS, "Перенаправляет заявки для создания депозита")
+Rel(backoffice, RatesService, "Обновляет ставки / справочники")
+Rel(backoffice, ABS, "Подтверждает ставку, создаёт депозит")
+Rel(RatesService, InternetBank, "Публикует ставки клиенту")
+Rel(RatesService, WebSite, "Публикует ставки для сайта")
+Rel(ABS, SMSGateway, "Отправляет уведомление клиенту")
+
+@enduml
